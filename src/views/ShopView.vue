@@ -109,11 +109,12 @@
         </div>
 
         <!-- Product Grid -->
-        <div class="shop-grid" v-if="filteredProducts.length > 0">
+        <div class="shop-grid shop-grid-products" v-if="filteredProducts.length > 0">
           <ProductCard
             v-for="product in sortedProducts"
             :key="product.id"
             :product="product"
+            :show-price="false"
             show-compare
             :is-compared="compareSet.has(product.id)"
             @toggle-compare="toggleCompare"

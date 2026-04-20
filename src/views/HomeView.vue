@@ -6,11 +6,8 @@
       <div class="container hero-grid">
         <div class="hero-text">
           <span class="eyebrow">Professional Performance Collection</span>
-          <h1>Play Smarter.<br /><em>Win More.</em></h1>
-          <p>
-            Precision-engineered pickleball paddles and gear for players who demand
-            performance at every level — from first games to gold medals.
-          </p>
+          <h1>{{ heroHeadline }}<br /><em>{{ heroHighlight }}</em></h1>
+          <p>{{ heroDescription }}</p>
           <div class="hero-actions">
             <RouterLink to="/shop" class="btn btn-primary btn-lg">Shop the Collection</RouterLink>
             <RouterLink to="/shop" class="btn btn-ghost btn-lg">Browse Paddles →</RouterLink>
@@ -34,19 +31,21 @@
         <div class="hero-visual">
           <div class="hero-img-wrap">
             <img
-              src="https://images.unsplash.com/photo-1626224583764-f87db24ac0f2?auto=format&fit=crop&w=900&q=80"
-              alt="Carbon Pro 16mm Paddle"
+              :src="heroProduct.images[0] || fallbackHeroImage"
+              :alt="heroProduct.name || 'Featured product'"
             />
           </div>
           <div class="hero-float hero-float-tl">
             <p class="hero-float-label">Top Rated</p>
             <p class="hero-float-stars">★★★★★</p>
-            <p class="hero-float-value">4.9 / 5.0</p>
+            <p class="hero-float-value">{{ topRatedProduct.rating.toFixed(1) }} / 5.0</p>
           </div>
           <div class="hero-float hero-float-br">
             <p class="hero-float-label">Best Seller</p>
-            <p class="hero-float-value">Carbon Pro 16mm</p>
-            <p class="hero-float-stars" style="font-size:0.8rem;color:rgba(255,255,255,0.65)">184 reviews</p>
+            <p class="hero-float-value">{{ bestSellerProduct.name }}</p>
+            <p class="hero-float-stars hero-float-meta">
+              {{ bestSellerProduct.reviewCount }} reviews
+            </p>
           </div>
         </div>
       </div>
@@ -167,7 +166,27 @@
 
 <script setup>
 import ProductCard from '../components/ProductCard.vue'
-import { categories, featuredProducts } from '../data'
+import { categories, featuredProducts, products } from '../data'
+
+const fallbackHeroImage = 'https://images.unsplash.com/photo-1626224583764-f87db24ac0f2?auto=format&fit=crop&w=900&q=80'
+
+const topRatedProduct = [...products].sort((a, b) => {
+  if (b.rating !== a.rating) return b.rating - a.rating
+  return b.reviewCount - a.reviewCount
+})[0]
+
+const bestSellerProduct =
+  [...products]
+    .filter((product) => product.tag === 'Best Seller')
+    .sort((a, b) => b.reviewCount - a.reviewCount)[0] ||
+  [...products].sort((a, b) => b.reviewCount - a.reviewCount)[0]
+
+const heroProduct = bestSellerProduct || topRatedProduct || products[0]
+const heroHeadline = heroProduct?.name || 'Play Smarter.'
+const heroHighlight = heroProduct?.subtitle || 'Win More.'
+const heroDescription =
+  heroProduct?.description ||
+  'Precision-engineered pickleball paddles and gear for players who demand performance at every level.'
 
 const testimonials = [
   {

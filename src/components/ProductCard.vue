@@ -23,7 +23,7 @@
         <span class="review-count">{{ product.rating }} ({{ product.reviewCount }})</span>
       </div>
 
-      <div class="card-price-row">
+      <div v-if="showPrice" class="card-price-row">
         <span class="card-price">{{ product.priceFormatted }}</span>
         <span v-if="product.originalPriceFormatted" class="card-price-original">{{ product.originalPriceFormatted }}</span>
         <span v-if="product.originalPrice" class="card-price-save">
@@ -49,6 +49,7 @@ const props = defineProps({
   product: { type: Object, required: true },
   showCompare: { type: Boolean, default: false },
   isCompared: { type: Boolean, default: false },
+  showPrice: { type: Boolean, default: true },
 })
 
 defineEmits(['toggle-compare'])

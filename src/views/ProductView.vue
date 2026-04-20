@@ -58,6 +58,15 @@
             </span>
           </div>
 
+          <div class="pdp-stock-row">
+            <span class="pdp-stock-pill" :class="{ low: isLowStock, out: !product.inStock || stockCount <= 0 }">
+              {{ stockLabel }}
+            </span>
+            <span v-if="product.inStock && stockCount > 0" class="pdp-stock-note">
+              {{ stockCount }} {{ stockCount === 1 ? 'unit' : 'units' }} left
+            </span>
+          </div>
+
           <!-- Colors -->
           <div v-if="product.colors.length > 0" style="margin-bottom:1.25rem">
             <p class="pdp-section-label">Color — <strong style="color:var(--text);text-transform:none;font-size:0.85rem">{{ selectedColor }}</strong></p>
@@ -289,6 +298,19 @@ const barWidth = (stars) => {
   const count = product.value.ratingBreakdown[stars] ?? 0
   return totalReviews.value > 0 ? `${(count / totalReviews.value) * 100}%` : '0%'
 }
+
+const stockCount = computed(() => {
+  const count = Number(product.value.stockCount)
+  return Number.isFinite(count) && count > 0 ? count : 0
+})
+
+const isLowStock = computed(() => product.value.inStock && stockCount.value > 0 && stockCount.value <= 5)
+
+const stockLabel = computed(() => {
+  if (!product.value.inStock || stockCount.value <= 0) return 'Out of stock'
+  if (isLowStock.value) return 'Low stock'
+  return 'In stock'
+})
 
 const zoomStyle = computed(() => ({
   transformOrigin: `${zoom.value.x}% ${zoom.value.y}%`,
